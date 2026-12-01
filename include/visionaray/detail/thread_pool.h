@@ -9,10 +9,10 @@
 #include <atomic>
 #include <cassert>
 #include <condition_variable>
-#include <functional>
 #include <memory>
 #include <mutex>
 #include <thread>
+#include <type_traits>
 
 #include "semaphore.h"
 
@@ -98,7 +98,11 @@ public:
     void run(Func f, long queue_length)
     {
         // Set worker function
-        func = f;
+        func_ctx = static_cast<void*>(std::addressof(f));
+        func = [](void* ctx, unsigned idx)
+        {
+            (*static_cast<std::remove_reference_t<Func>*>(ctx))(idx);
+        };
 
         // Set counters
         sync_params.num_work_items = queue_length;
@@ -125,8 +129,8 @@ public:
 
 private:
 
-    using func_t = std::function<void(unsigned)>;
-    func_t func;
+    void (*func)(void*, unsigned) = nullptr;
+    void* func_ctx = nullptr;
 
 
     struct
@@ -177,7 +181,7 @@ private:
                     break;
                 }
 
-                func(work_item);
+                func(func_ctx, work_item);
 
                 auto finished = sync_params.work_items_finished_counter.fetch_add(1);
 
