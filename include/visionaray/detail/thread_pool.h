@@ -135,16 +135,16 @@ private:
 
     struct
     {
-        std::mutex              mutex;
-        std::condition_variable threads_start;
-        visionaray::semaphore   threads_ready;
+        std::mutex                    mutex;
+        std::condition_variable       threads_start;
+        visionaray::semaphore         threads_ready;
 
-        std::atomic<bool>       start_threads;
-        std::atomic<bool>       join_threads;
+        alignas(64) std::atomic<bool> start_threads;
+        alignas(64) std::atomic<bool> join_threads;
 
-        std::atomic<long>       num_work_items;
-        std::atomic<long>       work_item_counter;
-        std::atomic<long>       work_items_finished_counter;
+        alignas(64) std::atomic<long> num_work_items;
+        alignas(64) std::atomic<long> work_item_counter;
+        alignas(64) std::atomic<long> work_items_finished_counter;
     } sync_params;
 
     void thread_loop()
