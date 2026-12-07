@@ -148,7 +148,14 @@ inline void build_top_down_work(
         primitives[i] = tree.primitives()[indices[i]];
     }
 
-    tree.primitives() = std::move(primitives);
+    if constexpr (std::is_same_v<decltype(primitives), decltype(tree.primitives())>)
+    {
+        tree.primitives() = std::move(primitives);
+    }
+    else
+    {
+        tree.primitives() = primitives;
+    }
 }
 
 template <typename Tree, typename Builder, typename I>
