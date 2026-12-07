@@ -154,7 +154,13 @@ inline void build_top_down_work(
     }
     else
     {
-        tree.primitives() = primitives;
+        // Most likely cause that we got here is that allocators differ
+        // Create deep copy instead:
+        tree.primitives().resize(primitives.size());
+        for (size_t i = 0; i < primitives.size(); ++i)
+        {
+            tree.primitives()[i] = primitives[i];
+        }
     }
 }
 
