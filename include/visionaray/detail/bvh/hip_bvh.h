@@ -211,7 +211,7 @@ struct lbvh_builder
     }
 
     template <typename P>
-    void assign_indices(cuda_index_bvh<P>& tree)
+    void assign_indices(hip_index_bvh<P>& tree)
     {
         using namespace detail::lbvh;
 
@@ -228,7 +228,7 @@ struct lbvh_builder
     }
 
     template <typename P>
-    void assign_indices(cuda_bvh<P>&)
+    void assign_indices(hip_bvh<P>&)
     {
       // no-op
     }
