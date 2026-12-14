@@ -67,6 +67,11 @@ next:
         typename N::Child addr = se.addr;
         unsigned dist = se.dist;
 
+        if (*((unsigned*)&result.t) < dist)
+        {
+            continue;
+        }
+
         // while node does not contain primitives
         //     traverse to the next node
 
