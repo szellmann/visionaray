@@ -276,16 +276,16 @@ next:
         int64_t addr = se.addr;
         unsigned dist = se.dist;
 
+        if (*((unsigned*)&result.t) < dist)
+        {
+            continue;
+        }
+
         // while node does not contain primitives
         //     traverse to the next node
 
         while (addr >= 0)
         {
-            if (*((unsigned*)&result.t) < dist)
-            {
-                goto next;
-            }
-
             const auto &node = b.node(addr);
 
             basic_aabb<F> aabbN;
