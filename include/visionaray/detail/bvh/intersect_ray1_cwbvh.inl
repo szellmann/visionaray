@@ -35,6 +35,20 @@ inline uint32_t find_first_set_bit(uint32_t val)
 }
 
 VSNRAY_FUNC
+inline uint32_t count_set_bits(uint32_t val)
+{
+#ifdef __CUDA_ARCH__
+    return __popc(val);
+#else
+# if defined(_WIN32)
+    return __popcnt(val);
+# else
+    return __builtin_popcount(val);
+# endif
+#endif
+}
+
+VSNRAY_FUNC
 inline uint32_t sign_replicate_s8x4(uint32_t v)
 {
 #ifdef __CUDA_ARCH__
@@ -109,7 +123,7 @@ inline hit_record<R, primitive<unsigned>> intersect_ray1_cwbvh(
             // extract child node slot and load node from memory:
             uint32_t slot_index = (child_bit - 24) ^ octinv;
             uint32_t octinv4 = octinv * 0x01010101;
-            uint32_t node_id = child_node_base + __builtin_popcount(imask & ~(0xFFFFFFFF << slot_index));
+            uint32_t node_id = child_node_base + count_set_bits(imask & ~(0xFFFFFFFF << slot_index));
 
 #ifdef __CUDA_ARCH__
             ::float4 const* nodes_base = (::float4 const*)b.nodes();
