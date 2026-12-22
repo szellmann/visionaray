@@ -61,6 +61,10 @@ inline auto intersect(
 
     HR result;
 
+    // The ray the primitives are tested with: its tmax is the closest hit so
+    // far, so primitives that are BVHs themselves (instances) can cull with it
+    R ray_prims = ray;
+
     stack<32> st;
     st.push(0); // address of root node
 
@@ -146,7 +150,7 @@ next:
         {
             auto prim = b.primitive(i);
 
-            auto hr = HR(isect(ray, prim), i);
+            auto hr = HR(isect(ray_prims, prim), i);
             auto closer = is_closer(hr, result, ray.tmin, ray.tmax);
 
 #ifndef __CUDA_ARCH__
@@ -157,6 +161,7 @@ next:
 #endif
 
             update_if(result, hr, closer);
+            ray_prims.tmax = min(ray.tmax, result.t);
 
             exit_traversal<Traversal> early_exit;
             if (early_exit.check(result))
@@ -172,6 +177,10 @@ next:
     using HR = hit_record_bvh<R, decltype(isect(ray, std::declval<typename BVH::primitive_type>()))>;
 
     HR result;
+
+    // The ray the primitives are tested with: its tmax is the closest hit so
+    // far, so primitives that are BVHs themselves (instances) can cull with it
+    R ray_prims = ray;
 
     vector<3, T> inv_dir(
         select(ray.dir.x != T(0.0), T(1.0) / ray.dir.x, T(FLT_MAX)),
@@ -332,7 +341,7 @@ next:
         {
             auto prim = b.primitive(i);
 
-            auto hr = HR(isect(ray, prim), i);
+            auto hr = HR(isect(ray_prims, prim), i);
             auto closer = is_closer(hr, result, ray.tmin, ray.tmax);
 
 #ifndef __CUDA_ARCH__
@@ -343,6 +352,7 @@ next:
 #endif
 
             update_if(result, hr, closer);
+            ray_prims.tmax = min(ray.tmax, result.t);
 
             exit_traversal<Traversal> early_exit;
             if (early_exit.check(result))
