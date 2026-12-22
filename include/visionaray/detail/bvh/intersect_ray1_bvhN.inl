@@ -268,6 +268,10 @@ inline hit_record<R, primitive<unsigned>> intersect_ray1_bvhN(
 
     auto r1 = make_ray1<F>(ray);
 
+    // The ray the primitives are tested with: its tmax is the closest hit so
+    // far, so primitives that are BVHs themselves (instances) can cull with it
+    R ray_prims = ray;
+
     // while ray not terminated
 next:
     while (ptr > 0)
@@ -428,7 +432,7 @@ next:
 
         for (uint64_t i = 0; i < num_prims; ++i)
         {
-            auto hrN = isect(ray, prims[i]);
+            auto hrN = isect(ray_prims, prims[i]);
 
             if (!any(hrN.hit && hrN.t < r1.tmax))
             {
@@ -437,6 +441,7 @@ next:
 
             result = detail::closest(hrN);
             r1.tmax = result.t;
+            ray_prims.tmax = result.t;
 
             if constexpr (Traversal == detail::AnyHit)
             {
