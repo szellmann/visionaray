@@ -56,6 +56,29 @@ VSNRAY_FORCE_INLINE int8::basic_int(unsigned s)
 
 
 //-------------------------------------------------------------------------------------------------
+// Sign-extend
+//
+
+MATH_FUNC
+VSNRAY_FORCE_INLINE void sign_extend(int8& dst, char const* a8)
+{
+    for (int i = 0; i < 8; ++i)
+    {
+        dst.value[i] = static_cast<int>(static_cast<signed char>(a8[i]));
+    }
+}
+
+MATH_FUNC
+VSNRAY_FORCE_INLINE void sign_extend(int8& dst, unsigned char const* a8)
+{
+    for (int i = 0; i < 8; ++i)
+    {
+        dst.value[i] = static_cast<int>(a8[i]);
+    }
+}
+
+
+//-------------------------------------------------------------------------------------------------
 // Bitwise cast
 //
 

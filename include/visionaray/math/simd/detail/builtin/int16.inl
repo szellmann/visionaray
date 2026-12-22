@@ -70,6 +70,29 @@ VSNRAY_FORCE_INLINE int16::basic_int(unsigned s)
 
 
 //-------------------------------------------------------------------------------------------------
+// Sign-extend
+//
+
+MATH_FUNC
+VSNRAY_FORCE_INLINE void sign_extend(int16& dst, char const* a16)
+{
+    for (int i = 0; i < 16; ++i)
+    {
+        dst.value[i] = static_cast<int>(static_cast<signed char>(a16[i]));
+    }
+}
+
+MATH_FUNC
+VSNRAY_FORCE_INLINE void sign_extend(int16& dst, unsigned char const* a16)
+{
+    for (int i = 0; i < 16; ++i)
+    {
+        dst.value[i] = static_cast<int>(a16[i]);
+    }
+}
+
+
+//-------------------------------------------------------------------------------------------------
 // Bitwise cast
 //
 

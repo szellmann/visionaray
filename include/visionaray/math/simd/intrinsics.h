@@ -37,6 +37,11 @@
 #elif defined(_M_X64) || defined(_M_AMD64) || defined(__amd64__) || defined(__amd64) || defined(__x86_64__) || defined(__x86_64)
 #define VSNRAY_BASE_ARCH VSNRAY_BASE_ARCH_X86
 #define VSNRAY_ARCH VSNRAY_ARCH_X86_64
+#elif defined(__EMSCRIPTEN__) && defined(__SSE__)
+// WebAssembly: Emscripten emulates the SSE/AVX intrinsics on top of SIMD128
+// (-msimd128 -msse4.1 / -mavx), so treat it as 32-bit x86 for SIMD purposes.
+#define VSNRAY_BASE_ARCH VSNRAY_BASE_ARCH_X86
+#define VSNRAY_ARCH VSNRAY_ARCH_X86
 #else
 #define VSNRAY_BASE_ARCH VSNRAY_BASE_ARCH_UNKNOWN
 #define VSNRAY_ARCH VSNRAY_ARCH_UNKNOWN
