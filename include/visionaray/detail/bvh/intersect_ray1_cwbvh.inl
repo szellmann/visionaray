@@ -9,14 +9,55 @@
 // This implementation was heavily inspired by https://github.com/AlanIWBFT/CWBVH
 //
 
+#include <cstdint>
+#include <cstring>
+
 #include "cwbvh.h"
 
 #ifdef __CUDA_ARCH__
 #include <vector_types.h>
 #endif
 
+// Builds may define VSNRAY_CWBVH_VECTOR_NODE_LOADS to 1 to load nodes as with
+// CUDA (five 16-byte loads into a local copy) on other platforms too, e.g.
+// GPUs whose compilers do not merge the loads of single node fields; they
+// then say how words are loaded with VSNRAY_CWBVH_LOAD_WORD (see below).
+#if defined(__CUDA_ARCH__) && !defined(VSNRAY_CWBVH_VECTOR_NODE_LOADS)
+#define VSNRAY_CWBVH_VECTOR_NODE_LOADS 1
+#endif
+
+// (With the loads, the loops over the children are unrolled, so that the
+// local copy of the node stays in registers)
+#if VSNRAY_CWBVH_VECTOR_NODE_LOADS && defined(__clang__)
+#define VSNRAY_CWBVH_UNROLL _Pragma("unroll")
+#else
+#define VSNRAY_CWBVH_UNROLL
+#endif
+
 namespace visionaray
 {
+
+#if VSNRAY_CWBVH_VECTOR_NODE_LOADS && !defined(__CUDA_ARCH__)
+#ifndef VSNRAY_CWBVH_LOAD_WORD
+#error "VSNRAY_CWBVH_VECTOR_NODE_LOADS needs VSNRAY_CWBVH_LOAD_WORD(const uint32_t*) without CUDA"
+#endif
+
+namespace detail
+{
+// What __ldg loads the nodes as: 16 bytes, here as words that builds load
+// with VSNRAY_CWBVH_LOAD_WORD (so that the compiler cannot turn them back
+// into loads of the single fields)
+struct cwbvh_node_quad { uint32_t x, y, z, w; };
+static_assert(sizeof(cwbvh_node) == 5 * sizeof(cwbvh_node_quad), "Size mismatch");
+
+VSNRAY_FUNC
+inline cwbvh_node_quad cwbvh_ldg(uint32_t const* p)
+{
+    return { VSNRAY_CWBVH_LOAD_WORD(p), VSNRAY_CWBVH_LOAD_WORD(p + 1),
+             VSNRAY_CWBVH_LOAD_WORD(p + 2), VSNRAY_CWBVH_LOAD_WORD(p + 3) };
+}
+} // detail
+#endif
 
 VSNRAY_FUNC
 inline uint32_t find_first_set_bit(uint32_t val)
@@ -125,7 +166,7 @@ inline hit_record<R, primitive<unsigned>> intersect_ray1_cwbvh(
             uint32_t octinv4 = octinv * 0x01010101;
             uint32_t node_id = child_node_base + count_set_bits(imask & ~(0xFFFFFFFF << slot_index));
 
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) && VSNRAY_CWBVH_VECTOR_NODE_LOADS
             ::float4 const* nodes_base = (::float4 const*)b.nodes();
             cwbvh_node n;
             ::float4* nf4 = (::float4*)&n;
@@ -134,6 +175,15 @@ inline hit_record<R, primitive<unsigned>> intersect_ray1_cwbvh(
             nf4[2] = __ldg(nodes_base + node_id * 5 + 2);
             nf4[3] = __ldg(nodes_base + node_id * 5 + 3);
             nf4[4] = __ldg(nodes_base + node_id * 5 + 4);
+#elif VSNRAY_CWBVH_VECTOR_NODE_LOADS
+            uint32_t const* node_words = (uint32_t const*)(b.nodes() + node_id);
+            detail::cwbvh_node_quad q[5];
+            for (int i = 0; i < 5; ++i)
+            {
+                q[i] = detail::cwbvh_ldg(node_words + i * 4);
+            }
+            alignas(16) cwbvh_node n;
+            std::memcpy(&n, q, sizeof(n));
 #else
             auto const& n = b.node(node_id);
 #endif
@@ -162,6 +212,7 @@ inline hit_record<R, primitive<unsigned>> intersect_ray1_cwbvh(
                 uint32_t bit_index4  = (meta4 ^ (octinv4 & inner_mask4)) & 0x1F1F1F1F;
                 uint32_t child_bits4 = (meta4 >> 5) & 0x07070707;
 
+                VSNRAY_CWBVH_UNROLL
                 for (int i = 0; i < 4; ++i)
                 {
                     const vec3 lo = vec3(n.minx[i + 0], n.miny[i + 0], n.minz[i + 0]);
@@ -195,6 +246,7 @@ inline hit_record<R, primitive<unsigned>> intersect_ray1_cwbvh(
                 uint32_t bit_index4  = (meta4 ^ (octinv4 & inner_mask4)) & 0x1F1F1F1F;
                 uint32_t child_bits4 = (meta4 >> 5) & 0x07070707;
 
+                VSNRAY_CWBVH_UNROLL
                 for (int i = 0; i < 4; ++i)
                 {
                     const vec3 lo = vec3(n.minx[i + 4], n.miny[i + 4], n.minz[i + 4]);
