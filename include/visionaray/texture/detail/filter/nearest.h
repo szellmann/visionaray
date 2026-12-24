@@ -38,9 +38,11 @@ inline ReturnT nearest(
     auto texsize = tex.size();
     vector<1, F> texsizef(F((float)texsize[0]));
 
-    coord = tex.remap_texture_coordinate(coord);
+    // Round down first, mirroring expects texel positions; the offset makes
+    // up for limited precision
+    coord = tex.remap_texture_coordinate((floor(coord * texsizef) + FloatT(0.25)) / texsizef);
 
-    auto lo = convert_to_int(coord * texsizef);
+    auto lo = convert_to_int(round(coord * texsizef));
 
     return tex.value(ReturnT{}, lo[0]);
 }
@@ -68,9 +70,11 @@ inline ReturnT nearest(
     auto texsize = tex.size();
     vector<2, F> texsizef(F((float)texsize[0]), F((float)texsize[1]));
 
-    coord = tex.remap_texture_coordinate(coord);
+    // Round down first, mirroring expects texel positions; the offset makes
+    // up for limited precision
+    coord = tex.remap_texture_coordinate((floor(coord * texsizef) + FloatT(0.25)) / texsizef);
 
-    auto lo = convert_to_int(coord * texsizef);
+    auto lo = convert_to_int(round(coord * texsizef));
 
     return tex.value(ReturnT{}, lo[0], lo[1]);
 }
@@ -98,9 +102,11 @@ inline ReturnT nearest(
     auto texsize = tex.size();
     vector<3, F> texsizef(F((float)texsize[0]), F((float)texsize[1]), F((float)texsize[2]));
 
-    coord = tex.remap_texture_coordinate(coord);
+    // Round down first, mirroring expects texel positions; the offset makes
+    // up for limited precision
+    coord = tex.remap_texture_coordinate((floor(coord * texsizef) + FloatT(0.25)) / texsizef);
 
-    auto lo = convert_to_int(coord * texsizef);
+    auto lo = convert_to_int(round(coord * texsizef));
 
     return tex.value(ReturnT{}, lo[0], lo[1], lo[2]);
 }
