@@ -250,7 +250,9 @@ inline T max_min(T const& x, T const& y, T const& z)
     return min( max(x, y), z );
 }
 
-#ifdef __CUDA_ARCH__
+// Volta and later only emulate the video instructions, and OptiX programs
+// using them crash
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ < 700
 
 MATH_GPU_FUNC
 inline int min(int x, int y, int z)
