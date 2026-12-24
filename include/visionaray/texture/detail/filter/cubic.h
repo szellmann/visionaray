@@ -46,10 +46,15 @@ inline ReturnT cubic(
     auto texsize = tex.size();
     vector<1, F> texsizef(F((float)texsize[0]));
 
-    auto coord1 = tex.remap_texture_coordinate(coord - FloatT(1.5) / texsizef);
-    auto coord2 = tex.remap_texture_coordinate(coord - FloatT(0.5) / texsizef);
-    auto coord3 = tex.remap_texture_coordinate(coord + FloatT(0.5) / texsizef);
-    auto coord4 = tex.remap_texture_coordinate(coord + FloatT(1.5) / texsizef);
+    // Round down once and derive all texels from that; rounding down each of
+    // them can give inconsistent results due to limited precision
+    auto x = coord * texsizef - FloatT(0.5);
+    auto lo = floor(x);
+
+    auto coord1 = tex.remap_texture_coordinate((lo - FloatT(1.0)) / texsizef);
+    auto coord2 = tex.remap_texture_coordinate(lo / texsizef);
+    auto coord3 = tex.remap_texture_coordinate((lo + FloatT(1.0)) / texsizef);
+    auto coord4 = tex.remap_texture_coordinate((lo + FloatT(2.0)) / texsizef);
 
     decltype(convert_to_int(FloatT{})) pos[4] =
     {
@@ -59,7 +64,7 @@ inline ReturnT cubic(
         convert_to_int(round(coord4[0] * texsizef[0]))
     };
 
-    auto u = (coord2[0] * texsizef[0]) - FloatT(pos[1]);
+    auto u = x[0] - lo[0];
 
     auto sample = [&](int i) -> InternalT
     {
@@ -100,10 +105,15 @@ inline ReturnT cubic(
     auto texsize = tex.size();
     vector<2, F> texsizef(F((float)texsize[0]), F((float)texsize[1]));
 
-    auto coord1 = tex.remap_texture_coordinate(coord - FloatT(1.5) / texsizef);
-    auto coord2 = tex.remap_texture_coordinate(coord - FloatT(0.5) / texsizef);
-    auto coord3 = tex.remap_texture_coordinate(coord + FloatT(0.5) / texsizef);
-    auto coord4 = tex.remap_texture_coordinate(coord + FloatT(1.5) / texsizef);
+    // Round down once and derive all texels from that; rounding down each of
+    // them can give inconsistent results due to limited precision
+    auto x = coord * texsizef - FloatT(0.5);
+    auto lo = floor(x);
+
+    auto coord1 = tex.remap_texture_coordinate((lo - FloatT(1.0)) / texsizef);
+    auto coord2 = tex.remap_texture_coordinate(lo / texsizef);
+    auto coord3 = tex.remap_texture_coordinate((lo + FloatT(1.0)) / texsizef);
+    auto coord4 = tex.remap_texture_coordinate((lo + FloatT(2.0)) / texsizef);
 
     vector<2, decltype(convert_to_int(FloatT{}))> pos[4] = {
         convert_to_int(round(coord1 * texsizef)),
@@ -112,7 +122,7 @@ inline ReturnT cubic(
         convert_to_int(round(coord4 * texsizef))
         };
 
-    auto uv = (coord2 * texsizef) - vector<2, FloatT>(pos[1]);
+    auto uv = x - lo;
 
     auto sample = [&](int i, int j) -> InternalT
     {
@@ -158,10 +168,15 @@ inline ReturnT cubic(
     auto texsize = tex.size();
     vector<3, F> texsizef(F((float)texsize[0]), F((float)texsize[1]), F((float)texsize[2]));
 
-    auto coord1 = tex.remap_texture_coordinate(coord - FloatT(1.5) / texsizef);
-    auto coord2 = tex.remap_texture_coordinate(coord - FloatT(0.5) / texsizef);
-    auto coord3 = tex.remap_texture_coordinate(coord + FloatT(0.5) / texsizef);
-    auto coord4 = tex.remap_texture_coordinate(coord + FloatT(1.5) / texsizef);
+    // Round down once and derive all texels from that; rounding down each of
+    // them can give inconsistent results due to limited precision
+    auto x = coord * texsizef - FloatT(0.5);
+    auto lo = floor(x);
+
+    auto coord1 = tex.remap_texture_coordinate((lo - FloatT(1.0)) / texsizef);
+    auto coord2 = tex.remap_texture_coordinate(lo / texsizef);
+    auto coord3 = tex.remap_texture_coordinate((lo + FloatT(1.0)) / texsizef);
+    auto coord4 = tex.remap_texture_coordinate((lo + FloatT(2.0)) / texsizef);
 
     vector<3, decltype(convert_to_int(FloatT{}))> pos[4] = {
         convert_to_int(round(coord1 * texsizef)),
@@ -170,7 +185,7 @@ inline ReturnT cubic(
         convert_to_int(round(coord4 * texsizef))
         };
 
-    auto uvw = (coord2 * texsizef) - vector<3, FloatT>(pos[1]);
+    auto uvw = x - lo;
 
     auto sample = [&](int i, int j, int k) -> InternalT
     {
