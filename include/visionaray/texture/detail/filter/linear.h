@@ -35,23 +35,26 @@ inline ReturnT linear(
         )
 {
     using F = FloatT;
-    using I = decltype(convert_to_int(FloatT{}));
     auto texsize = tex.size();
     vector<1, F> texsizef(F((float)texsize[0]));
-    vector<1, I> texsize_minus_one(texsize[0] - 1);
 
-    auto coord1 = tex.remap_texture_coordinate(coord - FloatT(0.5) / texsizef);
-    auto coord2 = tex.remap_texture_coordinate(coord + FloatT(0.5) / texsizef);
+    // Round down first, mirroring expects texel positions; the offsets make
+    // up for limited precision
+    auto x = coord * texsizef - FloatT(0.5);
+    auto x0 = floor(x);
 
-    auto lo = min(convert_to_int(coord1 * texsizef), texsize_minus_one);
-    auto hi = min(convert_to_int(coord2 * texsizef), texsize_minus_one);
+    auto coord1 = tex.remap_texture_coordinate((x0 + FloatT(0.25)) / texsizef);
+    auto coord2 = tex.remap_texture_coordinate((x0 + FloatT(1.25)) / texsizef);
+
+    auto lo = convert_to_int(round(coord1 * texsizef));
+    auto hi = convert_to_int(round(coord2 * texsizef));
 
     InternalT samples[2] = {
         InternalT(tex.value(ReturnT{}, lo[0])),
         InternalT(tex.value(ReturnT{}, hi[0]))
         };
 
-    auto u = coord1[0] * FloatT(texsize[0]) - FloatT(lo[0]);
+    auto u = x[0] - x0[0];
 
     return ReturnT(lerp_r(samples[0], samples[1], u));
 }
@@ -76,16 +79,19 @@ inline ReturnT linear(
         )
 {
     using F = FloatT;
-    using I = decltype(convert_to_int(FloatT{}));
     auto texsize = tex.size();
     vector<2, F> texsizef(F((float)texsize[0]), F((float)texsize[1]));
-    vector<2, I> texsize_minus_one(texsize[0] - 1, texsize[1] - 1);
 
-    auto coord1 = tex.remap_texture_coordinate(coord - FloatT(0.5) / texsizef);
-    auto coord2 = tex.remap_texture_coordinate(coord + FloatT(0.5) / texsizef);
+    // Round down first, mirroring expects texel positions; the offsets make
+    // up for limited precision
+    auto x = coord * texsizef - FloatT(0.5);
+    auto x0 = floor(x);
 
-    auto lo = min(convert_to_int(coord1 * texsizef), texsize_minus_one);
-    auto hi = min(convert_to_int(coord2 * texsizef), texsize_minus_one);
+    auto coord1 = tex.remap_texture_coordinate((x0 + FloatT(0.25)) / texsizef);
+    auto coord2 = tex.remap_texture_coordinate((x0 + FloatT(1.25)) / texsizef);
+
+    auto lo = convert_to_int(round(coord1 * texsizef));
+    auto hi = convert_to_int(round(coord2 * texsizef));
 
     InternalT samples[4] = {
         InternalT(tex.value(ReturnT{}, lo.x, lo.y)),
@@ -95,7 +101,7 @@ inline ReturnT linear(
         };
 
 
-    auto uv = coord1 * texsizef - vector<2, FloatT>(lo);
+    auto uv = x - x0;
 
     auto p1 = lerp_r(samples[0], samples[1], uv[0]);
     auto p2 = lerp_r(samples[2], samples[3], uv[0]);
@@ -123,16 +129,19 @@ inline ReturnT linear(
         )
 {
     using F = FloatT;
-    using I = decltype(convert_to_int(FloatT{}));
     auto texsize = tex.size();
     vector<3, F> texsizef(F((float)texsize[0]), F((float)texsize[1]), F((float)texsize[2]));
-    vector<3, I> texsize_minus_one(texsize[0] - 1, texsize[1] - 1, texsize[2] - 1);
 
-    auto coord1 = tex.remap_texture_coordinate(coord - FloatT(0.5) / texsizef);
-    auto coord2 = tex.remap_texture_coordinate(coord + FloatT(0.5) / texsizef);
+    // Round down first, mirroring expects texel positions; the offsets make
+    // up for limited precision
+    auto x = coord * texsizef - FloatT(0.5);
+    auto x0 = floor(x);
 
-    auto lo = min(convert_to_int(coord1 * texsizef), texsize_minus_one);
-    auto hi = min(convert_to_int(coord2 * texsizef), texsize_minus_one);
+    auto coord1 = tex.remap_texture_coordinate((x0 + FloatT(0.25)) / texsizef);
+    auto coord2 = tex.remap_texture_coordinate((x0 + FloatT(1.25)) / texsizef);
+
+    auto lo = convert_to_int(round(coord1 * texsizef));
+    auto hi = convert_to_int(round(coord2 * texsizef));
 
     InternalT samples[8] = {
         InternalT(tex.value(ReturnT{}, lo.x, lo.y, lo.z)),
@@ -146,7 +155,7 @@ inline ReturnT linear(
         };
 
 
-    auto uvw = coord1 * texsizef - vector<3, FloatT>(lo);
+    auto uvw = x - x0;
 
     auto p1  = lerp_r(samples[0], samples[1], uvw[0]);
     auto p2  = lerp_r(samples[2], samples[3], uvw[0]);
